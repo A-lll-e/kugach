@@ -1,0 +1,170 @@
+[
+    {
+        "id": "e00fc83dcea13ec7",
+        "type": "tab",
+        "label": "Поток 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "df1f5b1e992b70bd",
+        "type": "watch",
+        "z": "e00fc83dcea13ec7",
+        "name": "",
+        "files": "data\\\\log.txt",
+        "recursive": "",
+        "x": 90,
+        "y": 720,
+        "wires": [
+            [
+                "704af2511364e584"
+            ]
+        ]
+    },
+    {
+        "id": "704af2511364e584",
+        "type": "file in",
+        "z": "e00fc83dcea13ec7",
+        "name": "",
+        "filename": "data/log.txt",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 270,
+        "y": 720,
+        "wires": [
+            [
+                "a003834fa1ba9b3d"
+            ]
+        ]
+    },
+    {
+        "id": "a003834fa1ba9b3d",
+        "type": "function",
+        "z": "e00fc83dcea13ec7",
+        "name": "function 1",
+        "func": "const T = 2;\nconst RANGES = { s1: [0, 100], s2: [2, 400], s3: [0, 1] };\n\nconst text = String(msg.payload).replace(/^\\uFEFF/, '');\nconst sql = [];\n\ntext.split(/\\r?\\n/).forEach(raw => {\n  const line = raw.trim();\n  if (!line) return;\n  const parts = line.split(' ');\n  const kind = parts[0];          // DATA или EVENT\n  const f = {};\n  parts.slice(1).forEach(p => {\n    const kv = p.split('=');\n    f[kv[0]] = kv[1];\n  });\n  const n = parseInt(f.n);\n  if (isNaN(n)) return;\n  const t = n * T;\n\n  if (kind === 'DATA') {\n    ['s1', 's2', 's3'].forEach(s => {\n      const v = parseFloat(f[s]);\n      // 1) запись в таблицу readings: n, t, s, v\n      sql.push(`INSERT INTO readings(n,t_s,sensor,value) VALUES(${n},${t},'${s}',${v});`);\n      // 2) если v вне диапазона RANGES[s], запись FAULT в events\n      if (v < RANGES[s][0] || v > RANGES[s][1]) {\n        sql.push(`INSERT INTO events(n,t_s,type,message) VALUES(${n},${t},'FAULT','датчик ${s} вне диапазона');`);\n      }\n    });\n  } else if (kind === 'EVENT') {\n    // запись THRESHOLD или NORMAL (f.type) в events\n    sql.push(`INSERT INTO events(n,t_s,type,message) VALUES(${n},${t},'${f.type}','');`);\n  }\n});\n\nconst head = 'BEGIN;\\nDELETE FROM readings;\\nDELETE FROM events;\\n' +\n  \"DELETE FROM sqlite_sequence WHERE name IN ('readings','events');\\n\";\nreturn [null, { payload: head + sql.join('\\n') + '\\nCOMMIT;\\n' }];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 720,
+        "wires": [
+            [],
+            [
+                "7997c6adfacf15dc"
+            ]
+        ]
+    },
+    {
+        "id": "7997c6adfacf15dc",
+        "type": "file",
+        "z": "e00fc83dcea13ec7",
+        "name": "",
+        "filename": "db/load.sql",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "true",
+        "encoding": "none",
+        "x": 550,
+        "y": 640,
+        "wires": [
+            [
+                "087db80e1f7ea726"
+            ]
+        ]
+    },
+    {
+        "id": "087db80e1f7ea726",
+        "type": "exec",
+        "z": "e00fc83dcea13ec7",
+        "command": "sqlite3 db/variant.db \".read db/schema.sql\" \".read db/load.sql\"",
+        "addpay": "",
+        "append": "",
+        "useSpawn": "false",
+        "timer": "",
+        "winHide": false,
+        "oldrc": false,
+        "name": "",
+        "x": 820,
+        "y": 720,
+        "wires": [
+            [
+                "56aee670091090fc"
+            ],
+            [
+                "71574af324c66285"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "cd63066d8055bcc1",
+        "type": "inject",
+        "z": "e00fc83dcea13ec7",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 660,
+        "wires": [
+            [
+                "704af2511364e584"
+            ]
+        ]
+    },
+    {
+        "id": "56aee670091090fc",
+        "type": "debug",
+        "z": "e00fc83dcea13ec7",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1160,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "71574af324c66285",
+        "type": "debug",
+        "z": "e00fc83dcea13ec7",
+        "name": "debug 2",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1160,
+        "y": 720,
+        "wires": []
+    }
+]
