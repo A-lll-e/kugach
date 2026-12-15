@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "author": "Anonymous maker",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": -9, "left": -0.6, "attrs": {} },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr1",
+      "top": -217.6,
+      "left": -114.4,
+      "attrs": {}
+    },
+    { "type": "wokwi-hc-sr04", "id": "ultrasonic1", "top": -228.9, "left": 120.7, "attrs": {} },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir1",
+      "top": -226.4,
+      "left": 347.82,
+      "attrs": {}
+    },
+    { "type": "wokwi-servo", "id": "servo1", "top": 266.8, "left": 307.2, "attrs": {} },
+    {
+      "type": "wokwi-led",
+      "id": "led1",
+      "top": -118.8,
+      "left": -44.2,
+      "attrs": { "color": "blue" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": -82.45,
+      "left": 0,
+      "attrs": { "value": "130" }
+    }
+  ],
+  "connections": [
+    [ "uno:5V", "ultrasonic1:VCC", "red", [ "v57.5", "h137.6", "v-278.4", "h-114.6" ] ],
+    [ "ultrasonic1:TRIG", "uno:12", "green", [ "v19.2", "h-29.2" ] ],
+    [ "ultrasonic1:ECHO", "uno:13", "green", [ "v38.4", "h-20" ] ],
+    [ "ultrasonic1:GND", "uno:GND.2", "black", [ "v76.8", "h142.8", "v268.8", "h-186.3" ] ],
+    [ "pir1:VCC", "uno:5V", "red", [ "v384", "h-224.6" ] ],
+    [ "pir1:OUT", "uno:2", "green", [ "v105.6", "h-144.14" ] ],
+    [ "pir1:GND", "uno:GND.2", "black", [ "v355.2", "h-234.56" ] ],
+    [ "servo1:GND", "uno:GND.2", "black", [ "h0" ] ],
+    [ "servo1:V+", "uno:5V", "red", [ "h0" ] ],
+    [ "servo1:PWM", "uno:9", "green", [ "h-316.8", "v-355", "h172.8" ] ],
+    [ "ldr1:DO", "uno:7", "green", [ "h38.4", "v153", "h86.4" ] ],
+    [ "ldr1:AO", "uno:A0", "green", [ "h28.8", "v143.3", "h-105.6", "v230.4", "h220.8" ] ],
+    [ "ldr1:GND", "uno:GND.1", "black", [ "h48", "v153.2", "h9.6" ] ],
+    [ "ldr1:VCC", "uno:5V", "red", [ "h57.6", "v153.6", "h-144", "v259.2", "h182.4" ] ],
+    [ "led1:A", "r1:1", "green", [ "v0" ] ],
+    [ "r1:2", "uno:8", "green", [ "v0", "h114" ] ],
+    [ "led1:C", "uno:GND.2", "black", [ "v0", "h-9.2", "v297.6", "h182.4" ] ]
+  ],
+  "dependencies": {}
+}
